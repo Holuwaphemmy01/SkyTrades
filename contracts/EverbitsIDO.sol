@@ -32,10 +32,33 @@ contract EverbitsIDO is Ownable {
         address owner,
         StandardIDOParams memory _idoParams
     ) Ownable(msg.sender) {
+        require(owner != address(0), "Zero owner");
         uniswapV2Router = IUniswapV2Router02(_uinswapV2Router);
         launchpadFactory = ILaunchpadFactory(msg.sender);
         idoOwner = owner;
         idoParams = _idoParams;
+        transferOwnership(owner);
+
+        require(
+            idoParams.endTimestamp >= idoParams.startTimestamp,
+            "Invalid time window"
+        );
+        require(
+            idoParams.hardCap >= idoParams.softCap,
+            "Invalid caps"
+        );
+        require(
+            idoParams.idoSupply <= idoParams.totalSupply,
+            "Invalid supplies"
+        );
+        require(
+            idoParams.liquidityPercentage <= 100_00,
+            "Invalid liquidity pct"
+        );
+
+        if (idoParams.maxContributionPerWallet == 0) {
+            idoParams.maxContributionPerWallet = type(uint256).max;
+        }
 
         if (
             _idoParams.liquidityLockDuration >
@@ -55,6 +78,11 @@ contract EverbitsIDO is Ownable {
         require(block.timestamp <= idoParams.endTimestamp, "IDO ended");
         require(amount > 0, "Amount must be greater than 0");
         require(idoBalance + amount <= idoParams.hardCap, "Hard cap reached");
+        require(
+            contributions[msg.sender] + amount <=
+                idoParams.maxContributionPerWallet,
+            "Exceeds max per wallet"
+        );
 
         contributions[msg.sender] += amount;
         idoBalance += amount;

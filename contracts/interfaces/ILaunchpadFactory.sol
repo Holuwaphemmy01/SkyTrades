@@ -20,6 +20,7 @@ struct StandardIDOParams {
     uint256 startTimestamp;
     uint256 endTimestamp;
     uint256 liquidityLockDuration;
+    uint256 maxContributionPerWallet;
 }
 
 interface ILaunchpadFactory {

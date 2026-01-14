@@ -29,6 +29,7 @@ const config: HardhatUserConfig = {
                             yul: true,
                         },
                     },
+                    evmVersion: "paris",
                 },
             },
         ],
@@ -55,6 +56,7 @@ const config: HardhatUserConfig = {
             url: process.env.ETH_SEPOLIA_URL || "",
             accounts: process.env.PRIVATE_KEY !== undefined ? [process.env.PRIVATE_KEY] : [],
             gasPrice: NETWORK_GAS_PRICE["sepolia"] || "auto",
+            timeout: 60000, // 60 seconds
         },
         main: {
             chainId: 1,
